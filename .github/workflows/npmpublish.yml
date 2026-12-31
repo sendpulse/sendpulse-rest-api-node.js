@@ -1,5 +1,5 @@
-# This workflow will run tests using node and then publish a package to GitHub Packages when a release is created
-# For more information see: https://help.github.com/actions/language-and-framework-guides/publishing-nodejs-packages
+# Publishes the package to npm when a GitHub Release is created.
+# Auth: npm Trusted Publishing (OIDC) — no NODE_AUTH_TOKEN secret.
 
 name: Node.js Package
 
@@ -10,13 +10,16 @@ on:
 jobs:
   publish-npm:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write          # required for npm OIDC Trusted Publishing
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-node@v1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 12
+          node-version: 20
           registry-url: https://registry.npmjs.org/
+      - run: npm install -g npm@latest   # OIDC Trusted Publishing needs npm >= 11.5.1
       - run: npm ci
+      - run: npm run build
       - run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NODE_AUTH_TOKEN}}
